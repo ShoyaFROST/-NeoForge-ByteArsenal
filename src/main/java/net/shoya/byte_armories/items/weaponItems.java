@@ -1,7 +1,10 @@
 package net.shoya.byte_armories.items;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.component.Unbreakable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -31,6 +34,12 @@ public class weaponItems {
             () -> new SwordItem(ToolTiers.ExpandedWeaponTier, new Item.Properties()
                     .attributes(SwordItem.createAttributes(ToolTiers.ExpandedWeaponTier, 4, -2F))));
     public static final DeferredItem<SwordItem> crimson_fang = ITEMS.register("crimson_fang",
-            () -> new SwordItem(ToolTiers.ExpandedWeaponTier, new Item.Properties()
+            () -> new CrimsonFangItem(ToolTiers.ExpandedWeaponTier, new Item.Properties()
                     .attributes(SwordItem.createAttributes(ToolTiers.ExpandedWeaponTier, 4, -2F))));
+    public static final DeferredItem<ChainMaceItem> chain_mace = ITEMS.register("chain_mace",
+            () -> new ChainMaceItem(new Item.Properties()
+                    .stacksTo(1)
+                    .component(DataComponents.TOOL, MaceItem.createToolProperties())
+                    .component(DataComponents.UNBREAKABLE, new Unbreakable(false))
+                    .attributes(MaceItem.createAttributes())));   // vanilla damage and speed
 }

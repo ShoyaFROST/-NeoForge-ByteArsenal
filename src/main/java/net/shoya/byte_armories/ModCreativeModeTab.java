@@ -39,6 +39,7 @@ public class ModCreativeModeTab {
                         output.accept(weaponItems.winterfrost_katana);
                         output.accept(weaponItems.bloodburst);
                         output.accept(weaponItems.crimson_fang);
+                        output.accept(weaponItems.chain_mace);
                     })
                     .build());
 

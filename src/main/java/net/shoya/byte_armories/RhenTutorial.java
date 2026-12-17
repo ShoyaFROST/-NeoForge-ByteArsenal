@@ -1,9 +1,7 @@
 package net.shoya.byte_armories;
 
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.shoya.byte_armories.items.OreItems;
 import net.shoya.byte_armories.items.weaponItems;
@@ -40,6 +38,7 @@ public class RhenTutorial {
 
         OreItems.register(modEventBus);
         weaponItems.register(modEventBus);
+        net.shoya.byte_armories.component.ByteComponents.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);

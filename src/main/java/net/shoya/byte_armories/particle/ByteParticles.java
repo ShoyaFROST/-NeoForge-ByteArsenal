@@ -17,6 +17,8 @@ public class ByteParticles {
             PARTICLE_TYPES.register("blue_soul_particle", () -> new SimpleParticleType(false));
     public static final Supplier<SimpleParticleType> Glow =
             PARTICLE_TYPES.register("glow", () -> new SimpleParticleType(false));
+    public static final Supplier<SimpleParticleType> ScytheSweep =
+            PARTICLE_TYPES.register("scythe_sweep", () -> new SimpleParticleType(true));
 
     public static void register(IEventBus eventBus) {
         PARTICLE_TYPES.register(eventBus);
