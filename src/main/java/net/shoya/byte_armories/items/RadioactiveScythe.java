@@ -1,5 +1,6 @@
 package net.shoya.byte_armories.items;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,6 +12,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
+import net.shoya.byte_armories.particle.ByteParticles;
 
 public class RadioactiveScythe extends SwordItem {
 
@@ -35,7 +37,12 @@ public class RadioactiveScythe extends SwordItem {
 
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1.0F, 1.0F);
-            player.sweepAttack(); // sweep particle
+            if (player.level() instanceof ServerLevel serverLevel) {
+                double dx = -Mth.sin(yawRad), dz = Mth.cos(yawRad);
+                serverLevel.sendParticles(ByteParticles.ScytheSweep.get(),
+                        player.getX() + dx, player.getY(0.5), player.getZ() + dz, 0, dx, 0.0, dz, 0.0);
+            }
+
         }
         return super.hurtEnemy(stack, target, attacker);
     }

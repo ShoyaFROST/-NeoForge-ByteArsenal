@@ -13,7 +13,7 @@ import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.shoya.byte_armories.client.ClientTime;
-import net.shoya.byte_armories.component.ByteComponents;
+import net.shoya.byte_armories.component.ByteComponent;
 import net.shoya.byte_armories.util.EntityTargeting;
 
 /**
@@ -23,13 +23,13 @@ import net.shoya.byte_armories.util.EntityTargeting;
  *  - the chain cooldown is drawn in the durability bar slot
  *  - never loses durability (registered without durability + UNBREAKABLE)
  */
-public class ChainMaceItem extends MaceItem {
+public class PeridotsKeep extends MaceItem {
 
     public static final int COOLDOWN_TICKS = 1;   // 8 seconds
     private static final double RANGE = 20.0;       // blocks
     private static final int BAR_COLOR = 0x55D7FF;  // RGB
 
-    public ChainMaceItem(Properties properties) {
+    public PeridotsKeep(Properties properties) {
         super(properties);
     }
 
@@ -52,9 +52,10 @@ public class ChainMaceItem extends MaceItem {
 
         if (level instanceof ServerLevel serverLevel) {
             fireChain(serverLevel, player, target);
-            stack.set(ByteComponents.CHAIN_READY_AT.get(), level.getGameTime() + COOLDOWN_TICKS);
+            stack.set(ByteComponent.CHAIN_READY_AT.get(), level.getGameTime() + COOLDOWN_TICKS);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        player.swing(hand, false);
+        return InteractionResultHolder.consume(stack);
     }
 
     private static void fireChain(ServerLevel level, Player player, LivingEntity target) {
@@ -88,7 +89,7 @@ public class ChainMaceItem extends MaceItem {
     // ------------------------------------------------------------------
 
     private static long ticksLeft(ItemStack stack, long now) {
-        Long readyAt = stack.get(ByteComponents.CHAIN_READY_AT.get());
+        Long readyAt = stack.get(ByteComponent.CHAIN_READY_AT.get());
         if (readyAt == null) return 0;
         long left = readyAt - now;
         // left > COOLDOWN_TICKS can only happen if the world clock went backwards

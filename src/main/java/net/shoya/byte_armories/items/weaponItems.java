@@ -20,7 +20,7 @@ public class weaponItems {
             DeferredRegister.createItems(RhenTutorial.MODID);
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
-    };
+    }
 
 
     //Item register
@@ -36,8 +36,8 @@ public class weaponItems {
     public static final DeferredItem<SwordItem> crimson_fang = ITEMS.register("crimson_fang",
             () -> new CrimsonFangItem(ToolTiers.ExpandedWeaponTier, new Item.Properties()
                     .attributes(SwordItem.createAttributes(ToolTiers.ExpandedWeaponTier, 4, -2F))));
-    public static final DeferredItem<ChainMaceItem> chain_mace = ITEMS.register("chain_mace",
-            () -> new ChainMaceItem(new Item.Properties()
+    public static final DeferredItem<PeridotsKeep> peridots_keep = ITEMS.register("peridots_keep",
+            () -> new PeridotsKeep(new Item.Properties()
                     .stacksTo(1)
                     .component(DataComponents.TOOL, MaceItem.createToolProperties())
                     .component(DataComponents.UNBREAKABLE, new Unbreakable(false))

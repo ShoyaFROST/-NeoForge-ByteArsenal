@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Level;import net.shoya.byte_armories.combat.OffhandCooldown;
 import net.shoya.byte_armories.util.EntityTargeting;
 
 /**
@@ -39,10 +39,6 @@ public class CrimsonFangItem extends SwordItem {
         if (hand != InteractionHand.OFF_HAND) {
             return InteractionResultHolder.pass(stack);          // main hand: behave like a normal sword
         }
-        if (player.getCooldowns().isOnCooldown(this)) {
-            return InteractionResultHolder.fail(stack);
-        }
-
         double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         LivingEntity target = EntityTargeting.findLookTarget(level, player, reach, 0.1);
         if (target == null) {
@@ -52,8 +48,11 @@ public class CrimsonFangItem extends SwordItem {
         if (level instanceof ServerLevel) {
             offhandAttack(player, target);
         }
-        // The client uses this result to play the off-hand swing animation.
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        // Own off-hand cooldown, on both sides (the client draws it under the crosshair).
+        OffhandCooldown.reset(player);
+        // Off-hand swing animation without resetting the main-hand charge.
+        player.swing(hand, false);
+        return InteractionResultHolder.consume(stack);
     }
 
     private void offhandAttack(Player player, LivingEntity target) {
@@ -61,19 +60,24 @@ public class CrimsonFangItem extends SwordItem {
         ItemStack main = inv.items.get(inv.selected);
         ItemStack off = inv.offhand.get(0);
 
+        // The main hand's charge, saved so the off-hand swing leaves it exactly as it was.
+        int mainCharge = player.attackStrengthTicker;
+
         swapModifiers(player, main, off);
         inv.items.set(inv.selected, off);
         inv.offhand.set(0, main);
         try {
+            // attack() scales damage by the charge: give it the off hand's own charge instead.
+            player.attackStrengthTicker = player.getData(OffhandCooldown.TICKS);
             player.attack(target);
-            // Cooldown from this sword's attack speed (shown as the usual grey overlay).
-            player.getCooldowns().addCooldown(this, Math.max(1, Math.round(player.getCurrentItemAttackStrengthDelay())));
         } finally {
             inv.items.set(inv.selected, main);
             inv.offhand.set(0, off);
             swapModifiers(player, off, main);
+            player.attackStrengthTicker = mainCharge; // attack() reset it to 0
         }
     }
+
 
     /** Moves the "main hand" attribute modifiers (damage, speed, ...) from one stack to another. */
     private static void swapModifiers(Player player, ItemStack remove, ItemStack add) {

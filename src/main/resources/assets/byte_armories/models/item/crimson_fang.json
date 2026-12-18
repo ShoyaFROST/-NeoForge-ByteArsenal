@@ -1,6 +1,6 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "byte_armories:item/crimson_fang"
+    "layer0": "byte_armories:item/equipment/crimson_fang"
   }
 }

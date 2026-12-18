@@ -1,8 +1,12 @@
 {
   "textures":[
-  "byte_armories:scythe_sweep_0",
-  "byte_armories:scythe_sweep_1",
-  "byte_armories:scythe_sweep_2",
-  "byte_armories:scythe_sweep_3"
+  "byte_armories:rad_sweep/sweep_0",
+  "byte_armories:rad_sweep/sweep_1",
+  "byte_armories:rad_sweep/sweep_2",
+  "byte_armories:rad_sweep/sweep_3",
+    "byte_armories:rad_sweep/sweep_4",
+    "byte_armories:rad_sweep/sweep_5",
+    "byte_armories:rad_sweep/sweep_6",
+    "byte_armories:rad_sweep/sweep_7"
   ]
 }
