@@ -2,8 +2,12 @@ package net.shoya.byte_armories;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.shoya.byte_armories.client.ChainHookRenderer;
+import net.shoya.byte_armories.client.ThrownSunpiercerRenderer;
 import net.shoya.byte_armories.component.ByteComponent;
+import net.shoya.byte_armories.entity.ByteEntities;
 import net.shoya.byte_armories.items.OreItems;
 import net.shoya.byte_armories.items.weaponItems;
 import net.shoya.byte_armories.particle.BlueSoulParticle;
@@ -42,6 +46,7 @@ public class RhenTutorial {
         OreItems.register(modEventBus);
         weaponItems.register(modEventBus);
         ByteComponent.register(modEventBus);
+        ByteEntities.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -66,6 +71,12 @@ public class RhenTutorial {
             event.registerSpriteSet(ByteParticles.BlueSoulParticle.get(), BlueSoulParticle.Provider::new);
             event.registerSpriteSet(ByteParticles.Glow.get(), Glow.Provider::new);
             event.registerSpriteSet(ByteParticles.ScytheSweep.get(), AttackSweepParticle.Provider::new);
+        }
+
+        @SubscribeEvent
+        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(ByteEntities.CHAIN_HOOK.get(), ChainHookRenderer::new);
+            event.registerEntityRenderer(ByteEntities.THROWN_SUNPIERCER.get(), ThrownSunpiercerRenderer::new);
         }
     }
 }

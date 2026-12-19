@@ -1,0 +1,51 @@
+package net.shoya.byte_armories.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.shoya.byte_armories.entity.ThrownSunpiercer;
+import net.shoya.byte_armories.items.weaponItems;
+
+/**
+ * Draws the thrown Sunpiercer as its item model, pointed along its flight path.
+ * If it looks tilted wrong in flight, change SPRITE_ANGLE (try -45, 45, 135 or -135).
+ */
+public class ThrownSunpiercerRenderer extends EntityRenderer<ThrownSunpiercer> {
+
+    private static final float SPRITE_ANGLE = 135.0F;
+    private static final float SCALE = 1.6F;
+
+    private final ItemRenderer itemRenderer;
+
+    public ThrownSunpiercerRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.itemRenderer = context.getItemRenderer();
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(ThrownSunpiercer entity) {
+        return InventoryMenu.BLOCK_ATLAS;
+    }
+
+    @Override
+    public void render(ThrownSunpiercer entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int light) {
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()) + SPRITE_ANGLE));
+        poseStack.scale(SCALE, SCALE, SCALE);
+        itemRenderer.renderStatic(new ItemStack(weaponItems.sunpiercer.get()), ItemDisplayContext.NONE, light,
+                OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, light);
+    }
+}

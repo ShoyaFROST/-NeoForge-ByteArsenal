@@ -1,80 +1,89 @@
 package net.shoya.byte_armories.items;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.shoya.byte_armories.client.ClientTime;
 import net.shoya.byte_armories.component.ByteComponent;
-import net.shoya.byte_armories.util.EntityTargeting;
+import net.shoya.byte_armories.entity.ChainHookEntity;
 
+/**
+ * Behaves like the vanilla mace (smash attack, fall damage bonus, wind burst / density / breach)
+ * because it extends MaceItem, and like a sword for sweeping (SWORD_SWEEP ability), plus:
+ *  - right click shoots a chain hook (ChainHookEntity). It flies out at a fixed speed and, when it
+ *    latches onto a block or entity, PULLS YOU towards it. Right click again to reel it in early.
+ *  - the cooldown is drawn in the durability bar slot
+ *  - never loses durability (registered without durability + UNBREAKABLE)
+ */
 public class PeridotsKeep extends MaceItem {
 
-    public static final int COOLDOWN_TICKS = 60;
-    private static final double RANGE = 20.0;
-    private static final int BAR_COLOR = 0x55D7FF;
+    public static final int COOLDOWN_TICKS = 1;   // ticks between shots (set to 160 for 8 seconds)
+    private static final int BAR_COLOR = 0x55D7FF;  // RGB
 
     public PeridotsKeep(Properties properties) {
         super(properties);
     }
 
     // ------------------------------------------------------------------
-    // RMB
+    // Right click
     // ------------------------------------------------------------------
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        // A hook is already out: this click reels it back in (works even during the cooldown).
+        if (level instanceof ServerLevel serverLevel) {
+            ChainHookEntity active = ChainHookEntity.findActive(serverLevel, player);
+            if (active != null) {
+                active.recall();
+                player.swing(hand, false);
+                return InteractionResultHolder.consume(stack);
+            }
+        }
+
         if (ticksLeft(stack, level.getGameTime()) > 0) {
             return InteractionResultHolder.fail(stack);
         }
 
-        LivingEntity target = EntityTargeting.findLookTarget(level, player, RANGE, 0.35);
-        if (target == null) {
-            return InteractionResultHolder.fail(stack); // miss: no cooldown used
-        }
-
         if (level instanceof ServerLevel serverLevel) {
-            fireChain(serverLevel, player, target);
+            launchHook(serverLevel, player);
             stack.set(ByteComponent.CHAIN_READY_AT.get(), level.getGameTime() + COOLDOWN_TICKS);
         }
         player.swing(hand, false);
         return InteractionResultHolder.consume(stack);
     }
 
-    private static void fireChain(ServerLevel level, Player player, LivingEntity target) {
-        Vec3 from = player.getEyePosition().add(0, -0.3, 0);
-        Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0);
+    private static void launchHook(ServerLevel level, Player player) {
+        Vec3 look = player.getLookAngle();
+        ChainHookEntity hook = new ChainHookEntity(level, player);
+        hook.setPos(player.getEyePosition().add(look.scale(0.5)).add(0, -0.25, 0));
+        hook.shoot(look.x, look.y, look.z, (float) ChainHookEntity.SPEED, 0.0F);
+        level.addFreshEntity(hook);
 
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.8F, 0.9F);
+    }
 
-        Vec3 line = to.subtract(from);
-        int steps = Math.max(1, (int) (line.length() * 2));
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = from.add(line.scale(i / (double) steps));
-            level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
+    // ------------------------------------------------------------------
+    // Sweeps like a sword (vanilla's sweep checks this ability instead of "is a SwordItem")
+    // ------------------------------------------------------------------
 
-        // hook
-        Vec3 toPlayer = from.subtract(to);
-        double dist = toPlayer.length();
-        Vec3 motion = toPlayer.normalize()
-                .scale(Math.min(0.5 + dist * 0.12, 2.5))
-                .add(0, 0.08, 0);
-        target.setDeltaMovement(motion);
-        target.hurtMarked = true;
-        target.fallDistance = 0;
-
-        level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-        level.playSound(null, target.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0F, 0.9F);
+    @Override
+    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
+        if (ability == ItemAbilities.SWORD_SWEEP) return true;
+        return super.canPerformAction(stack, ability);
     }
 
     // ------------------------------------------------------------------
@@ -102,6 +111,7 @@ public class PeridotsKeep extends MaceItem {
     @Override
     public int getBarWidth(ItemStack stack) {
         long left = ticksLeft(stack, ClientTime.gameTime());
+        // bar fills up as the cooldown recharges; use (13 * left / COOLDOWN) to make it drain instead
         return Math.round(13.0F * (COOLDOWN_TICKS - left) / COOLDOWN_TICKS);
     }
 

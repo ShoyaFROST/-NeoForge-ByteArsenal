@@ -40,6 +40,7 @@ public class ModCreativeModeTab {
                         output.accept(weaponItems.bloodburst);
                         output.accept(weaponItems.crimson_fang);
                         output.accept(weaponItems.peridots_keep);
+                        output.accept(weaponItems.sunpiercer);
                     })
                     .build());
 
