@@ -16,25 +16,18 @@ import net.shoya.byte_armories.client.ClientTime;
 import net.shoya.byte_armories.component.ByteComponent;
 import net.shoya.byte_armories.util.EntityTargeting;
 
-/**
- * Behaves like the vanilla mace (smash attack, fall damage bonus, wind burst / density / breach)
- * because it extends MaceItem, plus:
- *  - right click fires a chain that reels in the first living entity you are looking at
- *  - the chain cooldown is drawn in the durability bar slot
- *  - never loses durability (registered without durability + UNBREAKABLE)
- */
 public class PeridotsKeep extends MaceItem {
 
-    public static final int COOLDOWN_TICKS = 1;   // 8 seconds
-    private static final double RANGE = 20.0;       // blocks
-    private static final int BAR_COLOR = 0x55D7FF;  // RGB
+    public static final int COOLDOWN_TICKS = 60;
+    private static final double RANGE = 20.0;
+    private static final int BAR_COLOR = 0x55D7FF;
 
     public PeridotsKeep(Properties properties) {
         super(properties);
     }
 
     // ------------------------------------------------------------------
-    // Right click
+    // RMB
     // ------------------------------------------------------------------
 
     @Override
@@ -62,7 +55,7 @@ public class PeridotsKeep extends MaceItem {
         Vec3 from = player.getEyePosition().add(0, -0.3, 0);
         Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0);
 
-        // Chain visual: a line of particles from you to the target.
+
         Vec3 line = to.subtract(from);
         int steps = Math.max(1, (int) (line.length() * 2));
         for (int i = 0; i <= steps; i++) {
@@ -70,14 +63,14 @@ public class PeridotsKeep extends MaceItem {
             level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
 
-        // Reel in: one velocity impulse towards the player (tune these numbers).
+        // hook
         Vec3 toPlayer = from.subtract(to);
         double dist = toPlayer.length();
         Vec3 motion = toPlayer.normalize()
                 .scale(Math.min(0.5 + dist * 0.12, 2.5))
                 .add(0, 0.08, 0);
         target.setDeltaMovement(motion);
-        target.hurtMarked = true;   // forces the velocity to be sent to clients (needed for players)
+        target.hurtMarked = true;
         target.fallDistance = 0;
 
         level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -109,7 +102,6 @@ public class PeridotsKeep extends MaceItem {
     @Override
     public int getBarWidth(ItemStack stack) {
         long left = ticksLeft(stack, ClientTime.gameTime());
-        // bar fills up as the cooldown recharges; use (13 * left / COOLDOWN) to make it drain instead
         return Math.round(13.0F * (COOLDOWN_TICKS - left) / COOLDOWN_TICKS);
     }
 
