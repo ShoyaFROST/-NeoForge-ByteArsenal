@@ -54,6 +54,7 @@ public class RhenTutorial {
 
         modEventBus.addListener(this::addCreative);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, net.shoya.byte_armories.client.HolsterConfig.SPEC, "byte_armories-holster.toml");
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

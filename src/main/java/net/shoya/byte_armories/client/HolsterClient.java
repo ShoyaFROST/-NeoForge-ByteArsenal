@@ -8,6 +8,8 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -41,6 +43,14 @@ public class HolsterClient {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new HolsterLayer(renderer));
             }
+        }
+    }
+
+    /** Curios is optional: only touch its classes when it is installed. */
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("curios")) {
+            event.enqueueWork(CuriosHolsterRenderer::registerAll);
         }
     }
 

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "byte_armories:radioactive_scythe",
+    "byte_armories:winterfrost_katana",
+    "byte_armories:bloodburst",
+    "byte_armories:crimson_fang",
+    "byte_armories:peridots_keep",
+    "byte_armories:sunpiercer"
+  ]
+}
