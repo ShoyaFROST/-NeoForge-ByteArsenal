@@ -31,6 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.shoya.byte_armories.RhenTutorial;
+import net.shoya.byte_armories.component.AbilityCooldown;
 import net.shoya.byte_armories.component.ByteComponent;
 import net.shoya.byte_armories.entity.ThrownSunpiercer;
 import net.shoya.byte_armories.util.EntityTargeting;
@@ -115,7 +116,8 @@ public class SunpiercerItem extends Item {
             return InteractionResultHolder.consume(stack);   // consume = no swing, so no accidental lunge
         }
 
-        if (player.getCooldowns().isOnCooldown(this)) {
+        // The beam cooldown only blocks spear mode; throwing is always allowed.
+        if (!isThrowMode(stack) && !AbilityCooldown.isReady(stack, level.getGameTime())) {
             return InteractionResultHolder.fail(stack);
         }
         player.startUsingItem(hand);
@@ -198,7 +200,7 @@ public class SunpiercerItem extends Item {
         } else if (charge >= BEAM_MIN_CHARGE) {
             float power = Mth.clamp((charge - BEAM_MIN_CHARGE) / (float) (BEAM_FULL_CHARGE - BEAM_MIN_CHARGE), 0.0F, 1.0F);
             fireBeam(serverLevel, player, power);
-            player.getCooldowns().addCooldown(this, ACTION_COOLDOWN);
+            AbilityCooldown.start(stack, level.getGameTime(), ACTION_COOLDOWN);   // bar in the durability slot
         }
     }
 

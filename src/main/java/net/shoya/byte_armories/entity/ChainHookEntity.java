@@ -31,12 +31,12 @@ import net.shoya.byte_armories.items.PeridotsKeep;
 public class ChainHookEntity extends Projectile {
 
     // ---- tuning ---------------------------------------------------------
-    public static final double SPEED = 2.2;             // blocks per tick while flying (lower = more delay)
+    public static final double SPEED = 3;             // blocks per tick while flying (lower = more delay)
     public static final double MAX_RANGE = 20.0;        // blocks before it gives up
-    private static final double RETRACT_SPEED = 2.5;    // blocks per tick on the way back
-    private static final double PULL_SPEED = 1.1;       // blocks per tick the owner is pulled at
-    private static final double PULL_EASE = 0.35;       // 0..1, how fast the owner reaches PULL_SPEED
-    private static final double STOP_DISTANCE = 2.5;    // stop pulling this close to the hook
+    private static final double RETRACT_SPEED = 5;    // blocks per tick on the way back
+    private static final double PULL_SPEED = 3;       // blocks per tick the owner is pulled at
+    private static final double PULL_EASE = 1;       // 0..1, how fast the owner reaches PULL_SPEED
+    private static final double STOP_DISTANCE = 6;    // stop pulling this close to the hook
     private static final int MAX_PULL_TICKS = 50;       // hard limit on a single pull
 
     private enum State { FLYING, HOOKED, RETRACTING }

@@ -12,8 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
-import net.shoya.byte_armories.client.ClientTime;
-import net.shoya.byte_armories.component.ByteComponent;
+import net.shoya.byte_armories.component.AbilityCooldown;
 import net.shoya.byte_armories.entity.ChainHookEntity;
 
 /**
@@ -21,13 +20,13 @@ import net.shoya.byte_armories.entity.ChainHookEntity;
  * because it extends MaceItem, and like a sword for sweeping (SWORD_SWEEP ability), plus:
  *  - right click shoots a chain hook (ChainHookEntity). It flies out at a fixed speed and, when it
  *    latches onto a block or entity, PULLS YOU towards it. Right click again to reel it in early.
- *  - the cooldown is drawn in the durability bar slot
+ *  - the cooldown is an AbilityCooldown on the stack, drawn in the durability-bar slot
+ *    (client/CooldownBarDecorator)
  *  - never loses durability (registered without durability + UNBREAKABLE)
  */
 public class PeridotsKeep extends MaceItem {
 
-    public static final int COOLDOWN_TICKS = 1;   // ticks between shots (set to 160 for 8 seconds)
-    private static final int BAR_COLOR = 0x55D7FF;  // RGB
+    public static final int COOLDOWN_TICKS = 40;   // ticks between shots (20 = 1 second)
 
     public PeridotsKeep(Properties properties) {
         super(properties);
@@ -51,13 +50,13 @@ public class PeridotsKeep extends MaceItem {
             }
         }
 
-        if (ticksLeft(stack, level.getGameTime()) > 0) {
+        if (!AbilityCooldown.isReady(stack, level.getGameTime())) {
             return InteractionResultHolder.fail(stack);
         }
 
         if (level instanceof ServerLevel serverLevel) {
             launchHook(serverLevel, player);
-            stack.set(ByteComponent.CHAIN_READY_AT.get(), level.getGameTime() + COOLDOWN_TICKS);
+            AbilityCooldown.start(stack, level.getGameTime(), COOLDOWN_TICKS);
         }
         player.swing(hand, false);
         return InteractionResultHolder.consume(stack);
@@ -86,41 +85,7 @@ public class PeridotsKeep extends MaceItem {
         return super.canPerformAction(stack, ability);
     }
 
-    // ------------------------------------------------------------------
-    // Cooldown stored on the stack
-    // ------------------------------------------------------------------
-
-    private static long ticksLeft(ItemStack stack, long now) {
-        Long readyAt = stack.get(ByteComponent.CHAIN_READY_AT.get());
-        if (readyAt == null) return 0;
-        long left = readyAt - now;
-        // left > COOLDOWN_TICKS can only happen if the world clock went backwards
-        // (different world / save), so treat it as ready.
-        return (left <= 0 || left > COOLDOWN_TICKS) ? 0 : left;
-    }
-
-    // ------------------------------------------------------------------
-    // Cooldown drawn in the durability bar slot (client side)
-    // ------------------------------------------------------------------
-
-    @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return ticksLeft(stack, ClientTime.gameTime()) > 0;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        long left = ticksLeft(stack, ClientTime.gameTime());
-        // bar fills up as the cooldown recharges; use (13 * left / COOLDOWN) to make it drain instead
-        return Math.round(13.0F * (COOLDOWN_TICKS - left) / COOLDOWN_TICKS);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return BAR_COLOR;
-    }
-
-    // Optional: stops the held item dipping when the cooldown component changes.
+    // Stops the held item dipping when the cooldown component changes.
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged || oldStack.getItem() != newStack.getItem();

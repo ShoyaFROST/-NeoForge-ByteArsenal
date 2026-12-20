@@ -3,8 +3,11 @@ package net.shoya.byte_armories;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.shoya.byte_armories.client.ChainHookRenderer;
+import net.shoya.byte_armories.client.CooldownBarDecorator;
+import net.shoya.byte_armories.client.CooldownStyles;
 import net.shoya.byte_armories.client.ThrownSunpiercerRenderer;
 import net.shoya.byte_armories.component.ByteComponent;
 import net.shoya.byte_armories.entity.ByteEntities;
@@ -42,6 +45,7 @@ public class RhenTutorial {
         ModCreativeModeTab.register(modEventBus);
         ByteParticles.register(modEventBus);
         net.shoya.byte_armories.combat.OffhandCooldown.register(modEventBus);
+        net.shoya.byte_armories.holster.Holster.register(modEventBus);
 
         OreItems.register(modEventBus);
         weaponItems.register(modEventBus);
@@ -77,6 +81,13 @@ public class RhenTutorial {
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ByteEntities.CHAIN_HOOK.get(), ChainHookRenderer::new);
             event.registerEntityRenderer(ByteEntities.THROWN_SUNPIERCER.get(), ThrownSunpiercerRenderer::new);
+        }
+
+        // Cooldown bar in the durability slot, for every weapon (it only draws while one is recharging).
+        @SubscribeEvent
+        public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
+            weaponItems.ITEMS.getEntries().forEach(holder ->
+                    event.register(holder.get(), new CooldownBarDecorator(CooldownStyles.forItem(holder.get()))));
         }
     }
 }

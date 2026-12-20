@@ -9,9 +9,12 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.phys.Vec3;
+import net.shoya.byte_armories.RhenTutorial;
 import net.shoya.byte_armories.entity.ThrownSunpiercer;
 import net.shoya.byte_armories.items.weaponItems;
 
@@ -23,6 +26,11 @@ public class ThrownSunpiercerRenderer extends EntityRenderer<ThrownSunpiercer> {
 
     private static final float SPRITE_ANGLE = 135.0F;
     private static final float SCALE = 1.6F;
+
+    /** The string the spear is pulled back with (loyalty). Swap this file for your own art. */
+    private static final ResourceLocation STRING_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(RhenTutorial.MODID, "textures/entity/sunpiercer_string.png");
+    private static final float STRING_WIDTH = 0.14F;   // blocks
 
     private final ItemRenderer itemRenderer;
 
@@ -46,6 +54,12 @@ public class ThrownSunpiercerRenderer extends EntityRenderer<ThrownSunpiercer> {
         itemRenderer.renderStatic(new ItemStack(weaponItems.sunpiercer.get()), ItemDisplayContext.NONE, light,
                 OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
+
+        // Loyalty: while the spear is flying back (no-physics flag), draw the string to the owner's hand.
+        if (entity.isNoPhysics() && entity.getOwner() instanceof Player owner) {
+            Vec3 toHand = TetherRenderer.handPosition(owner, partialTick).subtract(entity.getPosition(partialTick));
+            TetherRenderer.draw(poseStack, buffer, STRING_TEXTURE, toHand, STRING_WIDTH, light);
+        }
         super.render(entity, entityYaw, partialTick, poseStack, buffer, light);
     }
 }

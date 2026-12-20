@@ -10,7 +10,17 @@
   "item.byte_armories.bloodburst": "Bloodburst Katana",
   "item.byte_armories.crimson_fang": "Crimson Fang",
   "item.byte_armories.peridots_keep": "Peridots Keep",
+  "item.byte_armories.sunpiercer": "Sunpiercer",
 
+  "entity.byte_armories.chain_hook": "Chain Hook",
+  "entity.byte_armories.thrown_sunpiercer": "Sunpiercer",
+
+  "message.byte_armories.sunpiercer.spear": "Sunpiercer: Spear mode",
+  "message.byte_armories.sunpiercer.throw": "Sunpiercer: Throw mode",
+
+  "tooltip.byte_armories.sunpiercer.mode_spear": "Spear mode: Lunge III jab, hold Right Click to fire a sun beam",
+  "tooltip.byte_armories.sunpiercer.mode_throw": "Throw mode: hold Right Click and release to throw",
+  "tooltip.byte_armories.sunpiercer.switch": "Shift + Right Click to switch mode",
 
   "creativetab.byte_armories.byte_armory_materials": "Byte Armory Materials",
   "creativetab.byte_armories.byte_armory_items": "Byte Armories"

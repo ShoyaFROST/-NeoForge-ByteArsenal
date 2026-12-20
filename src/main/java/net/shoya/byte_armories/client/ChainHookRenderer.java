@@ -28,7 +28,7 @@ import net.shoya.byte_armories.items.PeridotsKeep;
 public class ChainHookRenderer extends EntityRenderer<ChainHookEntity> {
 
     private static final ResourceLocation CHAIN_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/block/chain.png");
+            ResourceLocation.withDefaultNamespace("textures/entity/mace/chain.png");
     private static final ResourceLocation HEAD_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(RhenTutorial.MODID, "textures/entity/chain_hook_head.png");
 

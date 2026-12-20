@@ -65,6 +65,16 @@ public class ByteComponent {
                     .networkSynchronized(ByteBufCodecs.VAR_LONG)
                     .build());
 
+    // ------------------------------------------------------------------
+    // Generic ability cooldown (drawn in the durability-bar slot). See AbilityCooldown.
+    // ------------------------------------------------------------------
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<AbilityCooldown>> ABILITY_COOLDOWN =
+            COMPONENTS.register("ability_cooldown", () -> DataComponentType.<AbilityCooldown>builder()
+                    .persistent(AbilityCooldown.CODEC)
+                    .networkSynchronized(AbilityCooldown.STREAM_CODEC)
+                    .build());
+
     public static void register(IEventBus eventBus) {
         COMPONENTS.register(eventBus);
     }
