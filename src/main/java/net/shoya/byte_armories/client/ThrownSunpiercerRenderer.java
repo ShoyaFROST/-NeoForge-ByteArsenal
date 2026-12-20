@@ -26,6 +26,8 @@ public class ThrownSunpiercerRenderer extends EntityRenderer<ThrownSunpiercer> {
 
     private static final float SPRITE_ANGLE = 135.0F;
     private static final float SCALE = 1.6F;
+    /** true = the model is mirrored (flipped) as it flies. If the flip looks wrong, change SPRITE_ANGLE by 90. */
+    private static final boolean FLIP = true;
 
     /** The string the spear is pulled back with (loyalty). Swap this file for your own art. */
     private static final ResourceLocation STRING_TEXTURE =
@@ -49,9 +51,13 @@ public class ThrownSunpiercerRenderer extends EntityRenderer<ThrownSunpiercer> {
                        MultiBufferSource buffer, int light) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()) + SPRITE_ANGLE));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot())));
+        if (FLIP) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));   // mirror around the flight axis
+        }
+        poseStack.mulPose(Axis.ZP.rotationDegrees(SPRITE_ANGLE));
         poseStack.scale(SCALE, SCALE, SCALE);
-        itemRenderer.renderStatic(new ItemStack(weaponItems.sunpiercer.get()), ItemDisplayContext.NONE, light,
+        itemRenderer.renderStatic(new ItemStack(weaponItems.sunpiercer_thrown.get()), ItemDisplayContext.NONE, light,
                 OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
 

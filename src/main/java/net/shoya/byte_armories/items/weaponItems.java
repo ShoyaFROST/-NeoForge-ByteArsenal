@@ -60,4 +60,12 @@ public class weaponItems {
                     .rarity(Rarity.EPIC)
                     .component(DataComponents.UNBREAKABLE, new Unbreakable(false))
                     .attributes(SunpiercerItem.createAttributes())));
+
+    /**
+     * Model-only item: the thrown Sunpiercer is drawn with THIS item's model, so the flying spear can use
+     * a different texture / shape from the one in your hand. Not in the creative tab; it is never given out.
+     * Edit models/item/sunpiercer_thrown.json to change what it looks like.
+     */
+    public static final DeferredItem<Item> sunpiercer_thrown = ITEMS.register("sunpiercer_thrown",
+            () -> new Item(new Item.Properties().stacksTo(1)));
 }

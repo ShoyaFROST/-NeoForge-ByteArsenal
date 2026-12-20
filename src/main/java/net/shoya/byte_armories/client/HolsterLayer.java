@@ -14,22 +14,17 @@ import net.minecraft.world.item.ItemStack;
 import net.shoya.byte_armories.holster.Holster;
 import net.shoya.byte_armories.holster.HolsterData;
 
-/**
- * Draws the holster items on the player's body. All the numbers below are in the body's own space
- * (x = sideways, y = DOWN from the shoulders, z = towards the player's back, units = blocks).
- * Nudge them until it sits right on your models.
- */
 public class HolsterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     // BACK: diagonal across the back
     private static final float BACK_X = 0.0F, BACK_Y = 0.30F, BACK_Z = 0.19F;
-    private static final float BACK_ROLL = 45.0F;     // tilt around the front-back axis
-    private static final float BACK_SCALE = 0.85F;
+    private static final float BACK_ROLL = -90.0F;     // tilt around the front-back axis
+    private static final float BACK_SCALE = 1F;
 
     // HIP: on the player's side at hip height
     private static final float HIP_X = 0.33F, HIP_Y = 0.62F, HIP_Z = 0.0F;
     private static final float HIP_ROLL = 15.0F;
-    private static final float HIP_SCALE = 0.6F;
+    private static final float HIP_SCALE = 1F;
 
     public HolsterLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -51,7 +46,7 @@ public class HolsterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);   // follows sneaking / body turn
         poseStack.translate(x, y, z);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
         poseStack.scale(scale, -scale, -scale);                     // flip upright, same as vanilla head items
         Minecraft.getInstance().getItemRenderer().renderStatic(player, stack, ItemDisplayContext.FIXED, false,
