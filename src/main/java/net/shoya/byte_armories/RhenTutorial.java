@@ -45,7 +45,6 @@ public class RhenTutorial {
         ModCreativeModeTab.register(modEventBus);
         ByteParticles.register(modEventBus);
         net.shoya.byte_armories.combat.OffhandCooldown.register(modEventBus);
-        net.shoya.byte_armories.holster.Holster.register(modEventBus);
 
         OreItems.register(modEventBus);
         weaponItems.register(modEventBus);

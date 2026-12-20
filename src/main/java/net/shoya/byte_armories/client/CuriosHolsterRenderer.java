@@ -1,11 +1,14 @@
 package net.shoya.byte_armories.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.shoya.byte_armories.items.weaponItems;
 import top.theillusivec4.curios.api.SlotContext;
@@ -32,6 +35,12 @@ public class CuriosHolsterRenderer implements ICurioRenderer {
             float ageInTicks, float netHeadYaw, float headPitch) {
         if (!(parent.getModel() instanceof HumanoidModel<?> model)) return;
         HolsterConfig.Slot slot = "belt".equals(slotContext.identifier()) ? HolsterConfig.HIP : HolsterConfig.BACK;
-        HolsterLayer.draw(poseStack, buffer, light, slotContext.entity(), stack, model.body, slot);
+        LivingEntity entity = slotContext.entity();
+        poseStack.pushPose();
+        model.body.translateAndRotate(poseStack);   // follows sneaking / body turn
+        slot.apply(poseStack);
+        Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.FIXED, false,
+                poseStack, buffer, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());
+        poseStack.popPose();
     }
 }
