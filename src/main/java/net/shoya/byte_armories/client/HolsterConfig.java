@@ -21,8 +21,8 @@ public class HolsterConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         //                      name    x     y     z     rotX  rotY  rotZ  size
-        BACK = new Slot(builder, "back", 0.00, 0.30, 0.19, 0.0, 0.0, 45.0, 0.85);
-        HIP  = new Slot(builder, "hip",  0.33, 0.62, 0.00, 0.0, 0.0, 15.0, 0.60);
+        BACK = new Slot(builder, "back", 0, 0.30, 0.19, 0, 0, -90, 1);
+        HIP  = new Slot(builder, "hip",  0.30, 0.8, 0, 0, 90, 160.0, 0.70);
         SPEC = builder.build();
     }
 

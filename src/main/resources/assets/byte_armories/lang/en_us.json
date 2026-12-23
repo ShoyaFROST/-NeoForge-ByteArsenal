@@ -23,5 +23,8 @@
   "tooltip.byte_armories.sunpiercer.switch": "Shift + Right Click to switch mode",
 
   "creativetab.byte_armories.byte_armory_materials": "Byte Armory Materials",
-  "creativetab.byte_armories.byte_armory_items": "Byte Armories"
+  "creativetab.byte_armories.byte_armory_items": "Byte Armories",
+
+  "biome.byte_armories.crypt": "Crypt"
+
 }
